@@ -55,42 +55,7 @@ public class CADGD {
         }
     }
 
-    /**
-     * Este método se utilizará para eliminar un usuario de la base de datos
-     * GodsBattle
-     *
-     * @param idUsuario Un integer que se relacionará con la clave primaria de
-     * un registro de la tabla Usuario
-     * @return Integer con la cantidad de filas eliminadas
-     * @throws ExcepcionGD Se lanzará cuando ocurre una excepción SQL
-     * @author Iván
-     */
-    public boolean eliminarUsuario(Integer idUsuario) throws ExcepcionGD {
-        conectarBD();
-        Integer registrosAfectados = 0;
-        String dml = "delete USUARIO where ID_USUARIO = " + idUsuario;
-
-        try {
-            Statement sentencia = conexion.createStatement();
-            registrosAfectados = sentencia.executeUpdate(dml);
-            sentencia.close();
-            conexion.close();
-        } catch (SQLException ex) {
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(dml);
-            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
-
-            throw exGD;
-        }
-        if (registrosAfectados == 0) {
-            return false;
-        } else {
-            return true;
-        }
-    }
-
+    //LEER-----------------------------------------------------------------------
     /**
      *
      * @return @throws ExcepcionGD
@@ -134,6 +99,404 @@ public class CADGD {
         return usuarios;
     }
 
+    //NUEVOS METODOS A INCORPORAR, KEVIN Y SIMÓN
+    //Select de Armadura
+    /**
+     * Lee una armadura de la base de datos a partir de su identificador.
+     *
+     * @param idArmadura Identificador de la armadura que se desea consultar
+     * @return Un objeto de tipo Armadura con los datos que se han leído de la
+     * base de datos, o null si no existe
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Simón Ortiz
+     */
+    public Armadura leerArmadura(Integer idArmadura) throws ExcepcionGD {
+        conectarBD();
+        Armadura armadura = null;
+
+        String dql = "SELECT * FROM ARMADURA WHERE ID_ARMADURA = " + idArmadura;
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            if (resultado.next()) {
+                armadura = new Armadura();
+                armadura.setArmaduraId(resultado.getInt("ID_ARMADURA"));
+                armadura.setArmaduraNombre(resultado.getString("NOMBRE"));
+                armadura.setArmaduraDefensa(resultado.getInt("DEFENSA"));
+                armadura.setArmaduraPrecio(resultado.getInt("PRECIO"));
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return armadura;
+    }
+
+    //Select de EnemigoPiso
+    /**
+     * Lee un registro de Enemigopiso de la base de datos a partir de su
+     * identificador.
+     *
+     * @param idEnemigo Identificador del enemigo cuyo piso se desea consultar
+     * @param idPiso Identificador del piso que se desea consultar
+     * @return Un objeto de tipo Enemigopiso con los datos que se han leído de
+     * la base de datos, o null si no existe
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Simón Ortiz
+     */
+    public Enemigopiso leerEnemigopiso(Integer idEnemigo, Integer idPiso) throws ExcepcionGD {
+        conectarBD();
+        Enemigopiso enemigopiso = null;
+
+        String dql = "SELECT * FROM ENEMIGOPISO WHERE ID_ENEMIGO = " + idEnemigo + " AND ID_PISO = " + idPiso;
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            if (resultado.next()) {
+                enemigopiso = new Enemigopiso();
+                Enemigo enemigo = new Enemigo();
+                enemigo.setEnemigoIdEnemigo(resultado.getInt("ID_ENEMIGO"));
+                enemigopiso.setEnemigopisoIdEnemigo(enemigo);
+
+                Piso piso = new Piso();
+                piso.setPisoId(resultado.getInt("ID_PISO"));
+                enemigopiso.setEnemigopisoIdPiso(piso);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return enemigopiso;
+    }
+
+    //Select_All de Armadura 
+    /**
+     * Lee todos los registros de la tabla Armadura de la base de datos.
+     *
+     * @return Una lista de objetos de tipo Armadura con los datos que se han
+     * leído de la base de datos
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Simón Ortiz
+     */
+    public ArrayList<Armadura> leerTodasLasArmaduras() throws ExcepcionGD {
+        conectarBD();
+        ArrayList<Armadura> armaduras = new ArrayList<>();
+
+        String dql = "SELECT * FROM ARMADURA";
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            while (resultado.next()) {
+                Armadura armadura = new Armadura();
+                armadura.setArmaduraId(resultado.getInt("ID_ARMADURA"));
+                armadura.setArmaduraNombre(resultado.getString("NOMBRE"));
+                armadura.setArmaduraDefensa(resultado.getInt("DEFENSA"));
+                armadura.setArmaduraPrecio(resultado.getInt("PRECIO"));
+                armaduras.add(armadura);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return armaduras;
+    }
+
+    //Select_All de EnemigoPiso
+    /**
+     * Lee todos los registros de la tabla Enemigopiso de la base de datos.
+     *
+     * @return Una lista de objetos de tipo Enemigopiso con los datos que se han
+     * leído de la base de datos
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Simón Ortiz
+     */
+    public ArrayList<Enemigopiso> leerTodosLosEnemigosPiso() throws ExcepcionGD {
+        conectarBD();
+        ArrayList<Enemigopiso> enemigosPiso = new ArrayList<>();
+
+        String dql = "SELECT * FROM ENEMIGOPISO";
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            while (resultado.next()) {
+                Enemigopiso enemigopiso = new Enemigopiso();
+
+                Enemigo enemigo = new Enemigo();
+                enemigo.setEnemigoIdEnemigo(resultado.getInt("ID_ENEMIGO"));
+                enemigopiso.setEnemigopisoIdEnemigo(enemigo);
+
+                Piso piso = new Piso();
+                piso.setPisoId(resultado.getInt("ID_PISO"));
+                enemigopiso.setEnemigopisoIdPiso(piso);
+
+                enemigosPiso.add(enemigopiso);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return enemigosPiso;
+    }
+
+    //Select de Usuario
+    /**
+     * Lee un registro de Usuario de la base de datos a partir de su
+     * identificador.
+     *
+     * @param idUsuario Identificador del usuario que se desea consultar
+     * @return Un objeto de tipo Usuario con los datos que se han leído de la
+     * base de datos, o null si no existe
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Simón Ortiz
+     */
+    public Usuario leerUsuario(Integer idUsuario) throws ExcepcionGD {
+        conectarBD();
+        Usuario usuario = null;
+
+        String dql = "SELECT * FROM USUARIO WHERE ID_USUARIO = " + idUsuario;
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            if (resultado.next()) {
+                usuario = new Usuario();
+                usuario.setUsuarioIdUsuario(resultado.getInt("ID_USUARIO"));
+                usuario.setUsuarioNombre(resultado.getString("NOMBRE"));
+                usuario.setUsuarioCorreo(resultado.getString("CORREO"));
+                usuario.setUsuarioContrasena(resultado.getString("CONTRASENA"));
+
+                Rol rol = new Rol();
+                rol.setRolIdRol(resultado.getInt("ID_ROL"));
+                usuario.setUsuarioIdRol(rol);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return usuario;
+    }
+
+    //Select_All de Habilidad
+    /**
+     * Lee todos los registros de la tabla Habilidad de la base de datos.
+     *
+     * @return Una lista de objetos de tipo Habilidad con los datos que se han
+     * leído de la base de datos
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Simón Ortiz
+     */
+    public ArrayList<Habilidad> leerTodasLasHabilidades() throws ExcepcionGD {
+        conectarBD();
+        ArrayList<Habilidad> habilidades = new ArrayList<>();
+
+        String dql = "SELECT * FROM HABILIDAD";
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            while (resultado.next()) {
+                Habilidad habilidad = new Habilidad();
+                habilidad.setHabilidadId(resultado.getInt("ID_HABILIDAD"));
+                habilidad.setHabilidadNombre(resultado.getString("NOMBRE"));
+                habilidad.setHabilidadDescripcion(resultado.getString("DESCRIPCION"));
+                habilidad.setHabilidadPrecio(resultado.getInt("PRECIO"));
+                habilidades.add(habilidad);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return habilidades;
+    }
+
+    //Select_All de Personaje
+    /**
+     * Lee todos los registros de la tabla Personaje de la base de datos.
+     *
+     * @return Una lista de objetos de tipo Personaje con los datos que se han
+     * leído de la base de datos
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Simón Ortiz
+     */
+    public ArrayList<Personaje> leerTodosLosPersonajes() throws ExcepcionGD {
+        conectarBD();
+        ArrayList<Personaje> personajes = new ArrayList<>();
+
+        String dql = "SELECT * FROM PERSONAJE";
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            while (resultado.next()) {
+                Personaje personaje = new Personaje();
+
+                // Asignar Usuario
+                Usuario usuario = new Usuario(); // Asegúrate de tener un constructor o métodos para setear
+                usuario.setUsuarioIdUsuario(resultado.getInt("ID_USUARIO")); // Ajusta según tu clase Usuario
+                personaje.setPersonajeIdUsuario(usuario);
+
+                personaje.setPersonajeNombre(resultado.getString("NOMBRE"));
+                personaje.setPersonajeVidaMaxima(resultado.getInt("VIDA_MAXIMA"));
+                personaje.setPersonajeDanoBase(resultado.getInt("DANO_BASE"));
+                personaje.setPersonajeDefensaBase(resultado.getInt("DEFENSA_BASE"));
+                personaje.setPersonajeDinero(resultado.getInt("DINERO"));
+
+                // Asignar Arma
+                Arma arma = new Arma();
+                arma.setArmaId(resultado.getInt("ID_ARMA"));
+                personaje.setPersonajeArma(arma);
+
+                // Asignar Armadura
+                Armadura armadura = new Armadura();
+                armadura.setArmaduraId(resultado.getInt("ID_ARMADURA"));
+                personaje.setPersonajeArmadura(armadura);
+
+                // Asignar Piso
+                Piso piso = new Piso();
+                piso.setPisoId(resultado.getInt("ID_PISO"));
+                personaje.setPersonajePiso(piso);
+
+                personajes.add(personaje);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return personajes;
+    }
+
+    //Select_All de EnemigoHabilidad
+    /**
+     * Lee todos los registros de la tabla Enemigohabilidad de la base de datos.
+     *
+     * @return Una lista de objetos de tipo Enemigohabilidad con los datos
+     * leídos de la base de datos.
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos.
+     */
+    public ArrayList<Enemigohabilidad> leerTodosLosEnemigosHabilidades() throws ExcepcionGD {
+        conectarBD();
+        ArrayList<Enemigohabilidad> enemigosHabilidades = new ArrayList<>();
+
+        String dql = "SELECT * FROM ENEMIGO_HABILIDAD";
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            while (resultado.next()) {
+                Enemigohabilidad enemigoHabilidad = new Enemigohabilidad();
+
+                // Asignar Enemigo
+                Enemigo enemigo = new Enemigo(); // Asegúrate de tener un constructor o métodos para setear
+                enemigo.setEnemigoIdEnemigo(resultado.getInt("ID_ENEMIGO")); // Ajusta según tu clase Enemigo
+                enemigoHabilidad.setEnemigohabilidadIdEnemigo(enemigo);
+
+                // Asignar Habilidad
+                Habilidad habilidad = new Habilidad(); // Asegúrate de tener un constructor o métodos para setear
+                habilidad.setHabilidadId(resultado.getInt("ID_HABILIDAD")); // Ajusta según tu clase Habilidad
+                enemigoHabilidad.setEnemigohabilidadIdHabilidad(habilidad);
+
+                enemigosHabilidades.add(enemigoHabilidad);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return enemigosHabilidades;
+    }
+
     /**
      * Este método leerá un objeto singular de la base de datos GodsBattle de la
      * tabla Objeto
@@ -172,99 +535,6 @@ public class CADGD {
             throw exGD;
         }
         return o;
-    }
-
-    /**
-     * Actualiza los usos restantes de un objeto en la tabla Personajeobjeto de
-     * GodsBattle
-     *
-     * @param idUsuario Integer que indicará el personaje del usuario que se
-     * actualizará
-     * @param idObjeto Integer que indicará el objeto
-     * @param personajeObjeto Una instancia de Personajeobjeto de la que se
-     * conseguirá la cantidad de usos restantes del objeto
-     * @return Cantidad de registros afectados
-     * @throws ExcepcionGD Se lanzará cuando se produzca una excepción SQL
-     * @author Iván
-     */
-    public Integer modificarPersonajeObjeto(Integer idUsuario, Integer idObjeto, Personajeobjeto personajeObjeto) throws ExcepcionGD {
-        conectarBD();
-        int registrosAfectados = 0;
-        String procedimiento = "{ call MODIFICAR_PERSONAJEOBJETO(?, ?, ?, ?) }";
-        try {
-            CallableStatement sentencia = conexion.prepareCall(procedimiento);
-            sentencia.setObject(1, idUsuario, java.sql.Types.INTEGER);
-            sentencia.setObject(2, idObjeto, java.sql.Types.INTEGER);
-            sentencia.setObject(3, personajeObjeto.getPersonajeObjetoUsosRestantes(), java.sql.Types.INTEGER);
-            sentencia.registerOutParameter(4, java.sql.Types.INTEGER);
-
-            sentencia.executeUpdate();
-            registrosAfectados = sentencia.getInt(4);
-            sentencia.close();
-            conexion.close();
-        } catch (SQLException ex) {
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(procedimiento);
-            switch (ex.getErrorCode()) {
-                case 2290:
-                    exGD.setMensajeErrorUsuario("Los usos del objeto no pueden ser negativos.");
-                    break;
-                case 1407:
-                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios");
-                    break;
-                default:
-                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el admiinistrador.");
-            }
-            // También deberíamos de utilizar un Trigger en el futuro que el registro se elimine cuando llega a 0
-            throw exGD;
-        }
-
-        return registrosAfectados;
-    }
-
-    /**
-     * Inserta un nuevo registro en la tabla Personajehabilidad de GodsBattle
-     *
-     * @param personajeHabilidad PersonajeHabilidad del que se obtendrá qué
-     * habilidad pertenece a qué usuario
-     * @return Devuelvo un Integer con la cantidad de registros añadidos
-     * @throws ExcepcionGD Se lanzará cuando ocurre una expcepción SQL
-     * @author Iván
-     */
-    public Integer insertarPersonajeHabilidad(Personajehabilidad personajeHabilidad) throws ExcepcionGD {
-        conectarBD();
-        int registrosAfectados = 0;
-        String dml = "insert into PERSONAJEHABILIDAD (ID_USUARIO, ID_HABILIDAD) values (?, ?)";
-        try {
-            PreparedStatement sentenciaPreparada = conexion.prepareStatement(dml);
-            sentenciaPreparada.setObject(1, personajeHabilidad.getPersonajehabilidadIdUsuario().getPersonajeIdUsuario().getUsuarioIdUsuario(), java.sql.Types.INTEGER);
-            sentenciaPreparada.setObject(2, personajeHabilidad.getPersonajehabilidadIdHabilidad().getHabilidadId(), java.sql.Types.INTEGER);
-            registrosAfectados = sentenciaPreparada.executeUpdate();
-            sentenciaPreparada.close();
-            conexion.close();
-        } catch (SQLException ex) {
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(dml);
-            switch (ex.getErrorCode()) {
-                case 2291:
-                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario o la habilidad no existen");
-                    break;
-                case 1400:
-                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario o la habilidad no se han definido.");
-                    break;
-                case 1:
-                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario ya tiene vinculada esta habilidad. No se permiten tener las habilidades duplicadas.");
-                    break;
-                default:
-                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el admiinistrador.");
-            }
-            throw exGD;
-        }
-        return registrosAfectados;
     }
 
     /**
@@ -307,169 +577,6 @@ public class CADGD {
             throw exGD;
         }
         return habilidad;
-    }
-
-    /**
-     * Modifica un unico personaje de la tabla PERSONAJE
-     *
-     * @param idUsuario Identificador del usuario el cual identifica el usuario
-     * a modificar.
-     * @param personaje Un objeto personaje con las modificaciones a realizar
-     * @return Un integer "registrosAfectados" con los registros que se han
-     * modificado
-     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
-     * datos
-     * @author Marina
-     */
-    public boolean modificarPersonaje(Integer idUsuario, Personaje personaje) throws ExcepcionGD {
-        conectarBD();
-        int registrosAfectados = 0;
-
-        String procedimiento = "{ call MODIFICAR_PERSONAJE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
-
-        try {
-            CallableStatement sentencia = conexion.prepareCall(procedimiento);
-
-            sentencia.setObject(1, idUsuario, java.sql.Types.INTEGER);
-            sentencia.setString(2, personaje.getPersonajeNombre());
-            sentencia.setObject(3, personaje.getPersonajeVidaMaxima(), java.sql.Types.INTEGER);
-            sentencia.setObject(4, personaje.getPersonajeDanoBase(), java.sql.Types.INTEGER);
-            sentencia.setObject(5, personaje.getPersonajeDefensaBase(), java.sql.Types.INTEGER);
-            sentencia.setObject(6, personaje.getPersonajeDinero(), java.sql.Types.INTEGER);
-            sentencia.setObject(7, personaje.getPersonajeArma().getArmaId(), java.sql.Types.INTEGER);
-            sentencia.setObject(8, personaje.getPersonajeArmadura().getArmaduraId(), java.sql.Types.INTEGER);
-            sentencia.setObject(9, personaje.getPersonajePiso().getPisoId(), java.sql.Types.INTEGER);
-
-            sentencia.registerOutParameter(10, java.sql.Types.INTEGER);
-            sentencia.executeUpdate();
-            registrosAfectados = sentencia.getInt(10);
-            conexion.close();
-
-        } catch (SQLException ex) {
-
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(procedimiento);
-
-            switch (ex.getErrorCode()) {
-                case 2290:
-                    exGD.setMensajeErrorUsuario("La vida maxima, el daño base, la defensa base y el dinero no pueden ser negativos.");
-                    break;
-                case 2291:
-                    exGD.setMensajeErrorUsuario("El usuario, el arma, la armadura o el piso no existen.");
-                    break;
-                case 1407:
-                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios excepto el arma y la armadura.");
-                    break;
-                default:
-                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el admiinistrador.");
-            }
-            throw exGD;
-        }
-        if (registrosAfectados == 0) {
-            return false;
-        } else {
-            return true;
-        }
-    }
-
-    /**
-     * Inserta un nuevo registro en la tabla PERSONAJEOBJETO
-     *
-     * @param personajeObjeto Un objeto personajeObjeto con los datos a insertar
-     * @return Un integer "registrosAfectados" con los registros que se han
-     * insertado
-     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
-     * datos
-     * @author Marina
-     */
-    public Integer insertarPersonajeObjeto(Personajeobjeto personajeObjeto) throws ExcepcionGD {
-        conectarBD();
-        int registrosAfectados = 0;
-        String dml = "insert into PERSONAJEOBJETO (ID_USUARIO, ID_OBJETO, USOS_RESTANTES) values (?,?,?)";
-
-        try {
-            PreparedStatement sentencia = conexion.prepareStatement(dml);
-
-            sentencia.setObject(1, personajeObjeto.getPersonajeObjetoIdUsuario().getPersonajeIdUsuario().getUsuarioIdUsuario(), java.sql.Types.INTEGER);
-            sentencia.setObject(2, personajeObjeto.getPersonajeObjetoIdObjeto().getObjetoIdObjeto(), java.sql.Types.INTEGER);
-            sentencia.setObject(3, personajeObjeto.getPersonajeObjetoUsosRestantes(), java.sql.Types.INTEGER);
-
-            registrosAfectados = sentencia.executeUpdate();
-
-            sentencia.close();
-            conexion.close();
-
-        } catch (SQLException ex) {
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(dml);
-
-            switch (ex.getErrorCode()) {
-                case 2290:
-                    exGD.setMensajeErrorUsuario("Los usos restantes no pueden ser menores que 0.");
-                    break;
-                case 2291:
-                    exGD.setMensajeErrorUsuario("El objeto o el usuario seleccionados no existen.");
-                    break;
-                case 1400:
-                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios.");
-                    break;
-                case 1:
-                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario ya tiene vinculado el mismo objeto, no se permite tener los objetos duplicados.");
-                    break;
-                default:
-                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
-                    break;
-            }
-            throw exGD;
-        } catch (Exception e) {
-            System.out.println(e);
-
-        }
-
-        return registrosAfectados;
-    }
-
-    /**
-     * Elimina un unico registro de la tabla PERSONAJE
-     *
-     * @param idUsuario Un idUsuario que se corresponde con el identificador del
-     * personaje que se desea eliminar
-     * @return Un integer "registrosAfectados" con los registros que se han
-     * insertado
-     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
-     * datos
-     * @author Marina
-     */
-    public boolean eliminarPersonaje(Integer idUsuario) throws ExcepcionGD {
-        int registrosAfectados = 0;
-        String dml = "";
-        try {
-            conectarBD();
-            Statement sentencia = conexion.createStatement();
-            dml = "delete PERSONAJE where ID_USUARIO = " + idUsuario;
-            registrosAfectados = sentencia.executeUpdate(dml);
-            sentencia.close();
-            conexion.close();
-        } catch (SQLException ex) {
-
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(dml);
-            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
-
-            throw exGD;
-        }
-
-        if (registrosAfectados == 0) {
-            return false;
-        } else {
-            return true;
-        }
     }
 
     /**
@@ -851,47 +958,6 @@ public class CADGD {
     }
 
     /**
-     * Elimina un único registro de la tabla PERSONAJEOBJETO.
-     *
-     * @param idUsuario que se corresponde con el identificador del usuario al
-     * que pertenece el objeto
-     * @param idObjeto que se corresponde con el identificador del objeto que se
-     * desea eliminar del personaje
-     * @return Un integer con los registros que se han eliminado
-     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
-     * datos
-     * @author Kevin
-     */
-    public Integer eliminarPersonajeObjeto(Integer idUsuario, Integer idObjeto) throws ExcepcionGD {
-        conectarBD();
-        int registrosAfectados = 0;
-        String dml = "";
-
-        try {
-
-            Statement sentencia = conexion.createStatement();
-
-            dml = "DELETE FROM PERSONAJEOBJETO WHERE ID_USUARIO = " + idUsuario
-                    + " AND ID_OBJETO = " + idObjeto;
-
-            registrosAfectados = sentencia.executeUpdate(dml);
-
-            sentencia.close();
-            conexion.close();
-
-        } catch (SQLException ex) {
-
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(dml);
-            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
-            throw exGD;
-        }
-        return registrosAfectados;
-    }
-
-    /**
      * Lee un único personaje de la base de datos a partir del identificador de
      * usuario.
      *
@@ -1003,124 +1069,6 @@ public class CADGD {
     }
 
     /**
-     * Modifica los valores de configuración generales del sistema.
-     *
-     * El método actualiza los valores predeterminados de vida máxima, daño base
-     * y defensa base mediante la llamada al procedimiento almacenado
-     * MODIFICAR_CONFIGURACION.
-     *
-     * @param configuracion Un objeto Configuracion que contiene los nuevos
-     * valores de configuración que se desean establecer
-     * @return Un integer con los registros que se han modificado
-     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
-     * datos
-     * @author Kevin
-     */
-    public Integer modificarConfiguracion(Configuracion configuracion) throws ExcepcionGD {
-        conectarBD();
-        int registrosAfectados = 0;
-
-        String sql = "{ call MODIFICAR_CONFIGURACION(?, ?, ?, ?) }";
-
-        try {
-            CallableStatement sentencia = conexion.prepareCall(sql);
-
-            sentencia.setObject(1, configuracion.getConfiguracionVidaMaximaPredeterminado(), java.sql.Types.INTEGER);
-            sentencia.setObject(2, configuracion.getConfiguracionDanoBasePredeterminado(), java.sql.Types.INTEGER);
-            sentencia.setObject(3, configuracion.getConfiguracionDefensaBasePredeterminado(), java.sql.Types.INTEGER);
-
-            sentencia.registerOutParameter(4, java.sql.Types.INTEGER);
-
-            sentencia.execute();
-
-            registrosAfectados = sentencia.getInt(4);
-
-            sentencia.close();
-            conexion.close();
-
-        } catch (SQLException ex) {
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(sql);
-
-            switch (ex.getErrorCode()) {
-                case 2290:
-                    exGD.setMensajeErrorUsuario("Los valores de configuración no pueden ser negativos.");
-                    break;
-                case 1407:
-                    exGD.setMensajeErrorUsuario("Todos los campos de configuración son obligatorios.");
-                    break;
-                default:
-                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
-                    break;
-            }
-            throw exGD;
-        }
-        return registrosAfectados;
-    }
-
-    /**
-     * Inserta un único registro en la tabla USUARIO.
-     *
-     * @param usuario Un objeto que contiene los datos del usuario que se desea
-     * insertar
-     * @return Un integer con los registros que se han insertado correctamente
-     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
-     * datos
-     * @author Kevin
-     */
-    public boolean insertarUsuario(Usuario usuario) throws ExcepcionGD {
-        conectarBD();
-        int registrosAfectados = 0;
-
-        String dml = "insert into USUARIO (ID_USUARIO, NOMBRE, CORREO, CONTRASENA, ID_ROL) "
-                + "values (SECUENCIA_USUARIO.nextval,?,?,?,?)";
-
-        try {
-            PreparedStatement sentencia = conexion.prepareStatement(dml);
-
-            sentencia.setString(1, usuario.getUsuarioNombre());
-            sentencia.setString(2, usuario.getUsuarioCorreo());
-            sentencia.setString(3, usuario.getUsuarioContrasena());
-            sentencia.setObject(4, usuario.getUsuarioIdRol().getRolIdRol(), java.sql.Types.INTEGER);
-
-            registrosAfectados = sentencia.executeUpdate();
-
-            sentencia.close();
-            conexion.close();
-
-        } catch (SQLException ex) {
-            ExcepcionGD exGD = new ExcepcionGD();
-            exGD.setCodigoErrorBD(ex.getErrorCode());
-            exGD.setMensajeErrorBD(ex.getMessage());
-            exGD.setSentenciaSQL(dml);
-
-            switch (ex.getErrorCode()) {
-                case 1:
-                    exGD.setMensajeErrorUsuario("El correo ya está registrado en el sistema.");
-                    break;
-                case 2291:
-                    exGD.setMensajeErrorUsuario("El rol asignado no existe.");
-                    break;
-                case 1400:
-                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios.");
-                    break;
-                default:
-                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
-                    break;
-            }
-            throw exGD;
-        }
-
-        if (registrosAfectados == 0) {
-            return false;
-        } else {
-            return true;
-        }
-    }
-
-    /**
      * Obtiene un único registro de la tabla ENEMIGO a partir de su
      * identificador.
      *
@@ -1165,6 +1113,375 @@ public class CADGD {
         }
 
         return enemigo;
+    }
+
+    /**
+     * Este método leerá una sola arma de la tabla "Arma" de la base de datos.
+     *
+     * @param idArma Identificador del arma que queremos buscar en la tabla
+     * "Arma"
+     * @return Devuelve un objeto de tipo "Arma"
+     * @throws ExcepcionGD Se lanzará cuando ocurre una excepción SQL
+     * @author Kevin
+     */
+    public Arma leerArma(Integer idArma) throws ExcepcionGD {
+        conectarBD();
+        Arma arma = null;
+        String dql = "select * from ARMA where ID_ARMA = " + idArma;
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+            if (resultado.next()) {
+                arma = new Arma();
+                arma.setArmaId((Integer) resultado.getInt("ID_ARMA"));
+                arma.setArmaNombre(resultado.getString("NOMBRE"));
+                arma.setArmaDano((Integer) resultado.getInt("DANO"));
+                arma.setArmaPrecio((Integer) resultado.getInt("PRECIO"));
+            }
+            conexion.close();
+            sentencia.close();
+            resultado.close();
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dql);
+            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
+
+            throw exGD;
+        }
+        return arma;
+    }
+
+    /**
+     * Este método leerá todas las armas de la tabla "Arma"
+     *
+     * @return Devuelve un ArrayList con objetos de tipo "Arma"
+     * @throws ExcepcionGD Se lanzará cuando ocurre una excepción SQL
+     * @author Iván
+     */
+    public ArrayList<Arma> leerArmas() throws ExcepcionGD {
+        conectarBD();
+        ArrayList<Arma> armas = new ArrayList<>();
+        String dql = "select * from ARMA";
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+            while (resultado.next()) {
+                Arma arma = new Arma();
+                arma.setArmaId((Integer) resultado.getInt("ID_ARMA"));
+                arma.setArmaNombre(resultado.getString("NOMBRE"));
+                arma.setArmaDano((Integer) resultado.getInt("DANO"));
+                arma.setArmaPrecio((Integer) resultado.getInt("PRECIO"));
+
+                armas.add(arma);
+            }
+            conexion.close();
+            sentencia.close();
+            resultado.close();
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dql);
+            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
+
+            throw exGD;
+        }
+        return armas;
+    }
+
+    /**
+     * Este método
+     *
+     * @param idUsuario Identificador del usuario que tiene la habilidad
+     * @param idHabilidad Identificador de la habilidad que tiene el usuario
+     * @return Devuelve un objeto de tipo Personajehabilidad con los datos que
+     * haya encontrado de la sentencia DQL
+     * @throws ExcepcionGD ExcepcionGD Se lanzará cuando ocurre una excepción
+     * SQL
+     * @author Iván
+     */
+    public Personajehabilidad leerPersonajehabilidad(Integer idUsuario, Integer idHabilidad) throws ExcepcionGD {
+        conectarBD();
+        Personajehabilidad personajeHabilidad = null;
+
+        String dql = "SELECT PERSONAJEHABILIDAD.*, "
+                + "HABILIDAD.NOMBRE AS NOMBRE_HABILIDAD, HABILIDAD.DESCRIPCION AS DESCRIPCION_HABILIDAD, HABILIDAD.PRECIO AS PRECIO_HABILIDAD, "
+                + "PERSONAJE.NOMBRE AS NOMBRE_PERSONAJE, PERSONAJE.VIDA_MAXIMA, PERSONAJE.DANO_BASE, PERSONAJE.DEFENSA_BASE, PERSONAJE.DINERO, "
+                + "USUARIO.NOMBRE AS NOMBRE_USUARIO, USUARIO.CORREO, USUARIO.CONTRASENA, USUARIO.ID_ROL, "
+                + "ROL.NOMBRE AS NOMBRE_ROL, "
+                + "ARMA.ID_ARMA, ARMA.NOMBRE AS NOMBRE_ARMA, ARMA.DANO, ARMA.PRECIO AS PRECIO_ARMA, "
+                + "ARMADURA.ID_ARMADURA, ARMADURA.NOMBRE AS NOMBRE_ARMADURA, ARMADURA.DEFENSA, ARMADURA.PRECIO AS PRECIO_ARMADURA, "
+                + "PISO.ID_PISO, PISO.NUMERO_PISO AS NUMERO_PISO, PISO.FONDO AS FONDO_PISO "
+                + "FROM PERSONAJEHABILIDAD, HABILIDAD, PERSONAJE, USUARIO, ROL, ARMA, ARMADURA, PISO "
+                + "WHERE PERSONAJEHABILIDAD.ID_HABILIDAD = HABILIDAD.ID_HABILIDAD "
+                + "AND PERSONAJEHABILIDAD.ID_USUARIO = PERSONAJE.ID_USUARIO "
+                + "AND PERSONAJE.ID_USUARIO = USUARIO.ID_USUARIO "
+                + "AND USUARIO.ID_ROL = ROL.ID_ROL "
+                + "AND PERSONAJE.ID_ARMA = ARMA.ID_ARMA "
+                + "AND PERSONAJE.ID_ARMADURA = ARMADURA.ID_ARMADURA "
+                + "AND PERSONAJE.ID_PISO = PISO.ID_PISO "
+                + "AND PERSONAJEHABILIDAD.ID_USUARIO = " + idUsuario
+                + " AND PERSONAJEHABILIDAD.ID_HABILIDAD = " + idHabilidad;
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            if (resultado.next()) {
+                personajeHabilidad = new Personajehabilidad();
+
+                // ROL
+                Rol rol = new Rol();
+                rol.setRolIdRol(resultado.getInt("ID_ROL"));
+                rol.setRolNombre(resultado.getString("NOMBRE_ROL"));
+
+                // USUARIO
+                Usuario usuario = new Usuario();
+                usuario.setUsuarioIdUsuario(idUsuario);
+                usuario.setUsuarioNombre(resultado.getString("NOMBRE_USUARIO"));
+                usuario.setUsuarioCorreo(resultado.getString("CORREO"));
+                usuario.setUsuarioContrasena(resultado.getString("CONTRASENA"));
+                usuario.setUsuarioIdRol(rol);
+
+                // PERSONAJE
+                Personaje personaje = new Personaje();
+                personaje.setPersonajeIdUsuario(usuario);
+                personaje.setPersonajeNombre(resultado.getString("NOMBRE_PERSONAJE"));
+                personaje.setPersonajeVidaMaxima(resultado.getInt("VIDA_MAXIMA"));
+                personaje.setPersonajeDanoBase(resultado.getInt("DANO_BASE"));
+                personaje.setPersonajeDefensaBase(resultado.getInt("DEFENSA_BASE"));
+                personaje.setPersonajeDinero(resultado.getInt("DINERO"));
+
+                // ARMA
+                if (resultado.getObject("ID_ARMA") != null) {
+                    Arma arma = new Arma();
+                    arma.setArmaId(resultado.getInt("ID_ARMA"));
+                    arma.setArmaNombre(resultado.getString("NOMBRE_ARMA"));
+                    arma.setArmaDano(resultado.getInt("DANO"));
+                    arma.setArmaPrecio(resultado.getInt("PRECIO_ARMA"));
+                    personaje.setPersonajeArma(arma);
+                }
+
+                // ARMADURA
+                if (resultado.getObject("ID_ARMADURA") != null) {
+                    Armadura armadura = new Armadura();
+                    armadura.setArmaduraId(resultado.getInt("ID_ARMADURA"));
+                    armadura.setArmaduraNombre(resultado.getString("NOMBRE_ARMADURA"));
+                    armadura.setArmaduraDefensa(resultado.getInt("DEFENSA"));
+                    armadura.setArmaduraPrecio(resultado.getInt("PRECIO_ARMADURA"));
+                    personaje.setPersonajeArmadura(armadura);
+                }
+
+                // PISO
+                Piso piso = new Piso();
+                piso.setPisoId(resultado.getInt("ID_PISO"));
+                piso.setPisoNumero(resultado.getInt("NUMERO_PISO"));
+                piso.setPisoFondo(resultado.getString("FONDO_PISO"));
+                personaje.setPersonajePiso(piso);
+
+                // HABILIDAD
+                Habilidad habilidad = new Habilidad();
+                habilidad.setHabilidadId(resultado.getInt("ID_HABILIDAD"));
+                habilidad.setHabilidadNombre(resultado.getString("NOMBRE_HABILIDAD"));
+                habilidad.setHabilidadDescripcion(resultado.getString("DESCRIPCION_HABILIDAD"));
+                habilidad.setHabilidadPrecio(resultado.getInt("PRECIO_HABILIDAD"));
+
+                // PERSONAJEHABILIDAD
+                personajeHabilidad.setPersonajehabilidadIdUsuario(personaje);
+                personajeHabilidad.setPersonajehabilidadIdHabilidad(habilidad);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return personajeHabilidad;
+    }
+
+    /**
+     * Lee todas las habilidades de un usuario
+     *
+     * @param idUsuario Identificador del usuario del que se va a leer todas las
+     * habilidades que pueda utilizar
+     * @return Devuelve un ArrayList con objetos de tipo "Personajehabilidad"
+     * @throws ExcepcionGD ExcepcionGD Se lanzará cuando ocurre una excepción
+     * SQL
+     * @author Iván
+     */
+    public ArrayList<Personajehabilidad> leerPersonajehabilidades() throws ExcepcionGD {
+        conectarBD();
+        ArrayList<Personajehabilidad> personajeHabilidades = new ArrayList<>();
+
+        String dql = "SELECT PERSONAJEHABILIDAD.*, "
+                + "HABILIDAD.NOMBRE AS NOMBRE_HABILIDAD, HABILIDAD.DESCRIPCION AS DESCRIPCION_HABILIDAD, HABILIDAD.PRECIO AS PRECIO_HABILIDAD, "
+                + "PERSONAJE.NOMBRE AS NOMBRE_PERSONAJE, PERSONAJE.VIDA_MAXIMA, PERSONAJE.DANO_BASE, PERSONAJE.DEFENSA_BASE, PERSONAJE.DINERO, "
+                + "USUARIO.NOMBRE AS NOMBRE_USUARIO, USUARIO.CORREO, USUARIO.CONTRASENA, USUARIO.ID_ROL, "
+                + "ROL.NOMBRE AS NOMBRE_ROL, "
+                + "ARMA.ID_ARMA, ARMA.NOMBRE AS NOMBRE_ARMA, ARMA.DANO, ARMA.PRECIO AS PRECIO_ARMA, "
+                + "ARMADURA.ID_ARMADURA, ARMADURA.NOMBRE AS NOMBRE_ARMADURA, ARMADURA.DEFENSA, ARMADURA.PRECIO AS PRECIO_ARMADURA, "
+                + "PISO.ID_PISO, PISO.NUMERO_PISO AS NUMERO_PISO, PISO.FONDO AS FONDO_PISO "
+                + "FROM PERSONAJEHABILIDAD, HABILIDAD, PERSONAJE, USUARIO, ROL, ARMA, ARMADURA, PISO "
+                + "WHERE PERSONAJEHABILIDAD.ID_HABILIDAD = HABILIDAD.ID_HABILIDAD "
+                + "AND PERSONAJEHABILIDAD.ID_USUARIO = PERSONAJE.ID_USUARIO "
+                + "AND PERSONAJE.ID_USUARIO = USUARIO.ID_USUARIO "
+                + "AND USUARIO.ID_ROL = ROL.ID_ROL "
+                + "AND PERSONAJE.ID_ARMA = ARMA.ID_ARMA "
+                + "AND PERSONAJE.ID_ARMADURA = ARMADURA.ID_ARMADURA "
+                + "AND PERSONAJE.ID_PISO = PISO.ID_PISO";
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            ResultSet resultado = sentencia.executeQuery(dql);
+
+            while (resultado.next()) {
+                Personajehabilidad personajeHabilidad = new Personajehabilidad();
+
+                // ROL
+                Rol rol = new Rol();
+                rol.setRolIdRol(resultado.getInt("ID_ROL"));
+                rol.setRolNombre(resultado.getString("NOMBRE_ROL"));
+
+                // USUARIO
+                Usuario usuario = new Usuario();
+                usuario.setUsuarioIdUsuario(resultado.getInt("ID_USUARIO"));
+                usuario.setUsuarioNombre(resultado.getString("NOMBRE_USUARIO"));
+                usuario.setUsuarioCorreo(resultado.getString("CORREO"));
+                usuario.setUsuarioContrasena(resultado.getString("CONTRASENA"));
+                usuario.setUsuarioIdRol(rol);
+
+                // PERSONAJE
+                Personaje personaje = new Personaje();
+                personaje.setPersonajeIdUsuario(usuario);
+                personaje.setPersonajeNombre(resultado.getString("NOMBRE_PERSONAJE"));
+                personaje.setPersonajeVidaMaxima(resultado.getInt("VIDA_MAXIMA"));
+                personaje.setPersonajeDanoBase(resultado.getInt("DANO_BASE"));
+                personaje.setPersonajeDefensaBase(resultado.getInt("DEFENSA_BASE"));
+                personaje.setPersonajeDinero(resultado.getInt("DINERO"));
+
+                // ARMA
+                if (resultado.getObject("ID_ARMA") != null) {
+                    Arma arma = new Arma();
+                    arma.setArmaId(resultado.getInt("ID_ARMA"));
+                    arma.setArmaNombre(resultado.getString("NOMBRE_ARMA"));
+                    arma.setArmaDano(resultado.getInt("DANO"));
+                    arma.setArmaPrecio(resultado.getInt("PRECIO_ARMA"));
+                    personaje.setPersonajeArma(arma);
+                }
+
+                // ARMADURA
+                if (resultado.getObject("ID_ARMADURA") != null) {
+                    Armadura armadura = new Armadura();
+                    armadura.setArmaduraId(resultado.getInt("ID_ARMADURA"));
+                    armadura.setArmaduraNombre(resultado.getString("NOMBRE_ARMADURA"));
+                    armadura.setArmaduraDefensa(resultado.getInt("DEFENSA"));
+                    armadura.setArmaduraPrecio(resultado.getInt("PRECIO_ARMADURA"));
+                    personaje.setPersonajeArmadura(armadura);
+                }
+
+                // PISO
+                Piso piso = new Piso();
+                piso.setPisoId(resultado.getInt("ID_PISO"));
+                piso.setPisoNumero(resultado.getInt("NUMERO_PISO"));
+                piso.setPisoFondo(resultado.getString("FONDO_PISO"));
+                personaje.setPersonajePiso(piso);
+
+                // HABILIDAD
+                Habilidad habilidad = new Habilidad();
+                habilidad.setHabilidadId(resultado.getInt("ID_HABILIDAD"));
+                habilidad.setHabilidadNombre(resultado.getString("NOMBRE_HABILIDAD"));
+                habilidad.setHabilidadDescripcion(resultado.getString("DESCRIPCION_HABILIDAD"));
+                habilidad.setHabilidadPrecio(resultado.getInt("PRECIO_HABILIDAD"));
+
+                // PERSONAJEHABILIDAD
+                personajeHabilidad.setPersonajehabilidadIdUsuario(personaje);
+                personajeHabilidad.setPersonajehabilidadIdHabilidad(habilidad);
+
+                personajeHabilidades.add(personajeHabilidad);
+            }
+
+            resultado.close();
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD e = new ExcepcionGD();
+            e.setCodigoErrorBD(ex.getErrorCode());
+            e.setMensajeErrorBD(ex.getMessage());
+            e.setSentenciaSQL(dql);
+            e.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+            throw e;
+        }
+        return personajeHabilidades;
+    }
+
+    //INSERTAR------------------------------------------------------------------
+    /**
+     * Inserta un nuevo registro en la tabla PERSONAJEOBJETO
+     *
+     * @param personajeObjeto Un objeto personajeObjeto con los datos a insertar
+     * @return Un integer "registrosAfectados" con los registros que se han
+     * insertado
+     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Marina
+     */
+    public Integer insertarPersonajeObjeto(Personajeobjeto personajeObjeto) throws ExcepcionGD {
+        conectarBD();
+        int registrosAfectados = 0;
+        String dml = "insert into PERSONAJEOBJETO (ID_USUARIO, ID_OBJETO, USOS_RESTANTES) values (?,?,?)";
+
+        try {
+            PreparedStatement sentencia = conexion.prepareStatement(dml);
+
+            sentencia.setObject(1, personajeObjeto.getPersonajeObjetoIdUsuario().getPersonajeIdUsuario().getUsuarioIdUsuario(), java.sql.Types.INTEGER);
+            sentencia.setObject(2, personajeObjeto.getPersonajeObjetoIdObjeto().getObjetoIdObjeto(), java.sql.Types.INTEGER);
+            sentencia.setObject(3, personajeObjeto.getPersonajeObjetoUsosRestantes(), java.sql.Types.INTEGER);
+
+            registrosAfectados = sentencia.executeUpdate();
+
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dml);
+
+            switch (ex.getErrorCode()) {
+                case 2290:
+                    exGD.setMensajeErrorUsuario("Los usos restantes no pueden ser menores que 0.");
+                    break;
+                case 2291:
+                    exGD.setMensajeErrorUsuario("El objeto o el usuario seleccionados no existen.");
+                    break;
+                case 1400:
+                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios.");
+                    break;
+                case 1:
+                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario ya tiene vinculado el mismo objeto, no se permite tener los objetos duplicados.");
+                    break;
+                default:
+                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+                    break;
+            }
+            throw exGD;
+        } catch (Exception e) {
+            System.out.println(e);
+
+        }
+
+        return registrosAfectados;
     }
 
     /**
@@ -1242,6 +1559,110 @@ public class CADGD {
     }
 
     /**
+     * Inserta un nuevo registro en la tabla Personajehabilidad de GodsBattle
+     *
+     * @param personajeHabilidad PersonajeHabilidad del que se obtendrá qué
+     * habilidad pertenece a qué usuario
+     * @return Devuelvo un Integer con la cantidad de registros añadidos
+     * @throws ExcepcionGD Se lanzará cuando ocurre una expcepción SQL
+     * @author Iván
+     */
+    public Integer insertarPersonajeHabilidad(Personajehabilidad personajeHabilidad) throws ExcepcionGD {
+        conectarBD();
+        int registrosAfectados = 0;
+        String dml = "insert into PERSONAJEHABILIDAD (ID_USUARIO, ID_HABILIDAD) values (?, ?)";
+        try {
+            PreparedStatement sentenciaPreparada = conexion.prepareStatement(dml);
+            sentenciaPreparada.setObject(1, personajeHabilidad.getPersonajehabilidadIdUsuario().getPersonajeIdUsuario().getUsuarioIdUsuario(), java.sql.Types.INTEGER);
+            sentenciaPreparada.setObject(2, personajeHabilidad.getPersonajehabilidadIdHabilidad().getHabilidadId(), java.sql.Types.INTEGER);
+            registrosAfectados = sentenciaPreparada.executeUpdate();
+            sentenciaPreparada.close();
+            conexion.close();
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dml);
+            switch (ex.getErrorCode()) {
+                case 2291:
+                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario o la habilidad no existen");
+                    break;
+                case 1400:
+                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario o la habilidad no se han definido.");
+                    break;
+                case 1:
+                    exGD.setMensajeErrorUsuario("El personaje que corresponde a este usuario ya tiene vinculada esta habilidad. No se permiten tener las habilidades duplicadas.");
+                    break;
+                default:
+                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el admiinistrador.");
+            }
+            throw exGD;
+        }
+        return registrosAfectados;
+    }
+
+    /**
+     * Inserta un único registro en la tabla USUARIO.
+     *
+     * @param usuario Un objeto que contiene los datos del usuario que se desea
+     * insertar
+     * @return Un integer con los registros que se han insertado correctamente
+     * @throws ExcepcionGD Se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Kevin
+     */
+    public boolean insertarUsuario(Usuario usuario) throws ExcepcionGD {
+        conectarBD();
+        int registrosAfectados = 0;
+
+        String dml = "insert into USUARIO (ID_USUARIO, NOMBRE, CORREO, CONTRASENA, ID_ROL) "
+                + "values (SECUENCIA_USUARIO.nextval,?,?,?,?)";
+
+        try {
+            PreparedStatement sentencia = conexion.prepareStatement(dml);
+
+            sentencia.setString(1, usuario.getUsuarioNombre());
+            sentencia.setString(2, usuario.getUsuarioCorreo());
+            sentencia.setString(3, usuario.getUsuarioContrasena());
+            sentencia.setObject(4, usuario.getUsuarioIdRol().getRolIdRol(), java.sql.Types.INTEGER);
+
+            registrosAfectados = sentencia.executeUpdate();
+
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dml);
+
+            switch (ex.getErrorCode()) {
+                case 1:
+                    exGD.setMensajeErrorUsuario("El correo ya está registrado en el sistema.");
+                    break;
+                case 2291:
+                    exGD.setMensajeErrorUsuario("El rol asignado no existe.");
+                    break;
+                case 1400:
+                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios.");
+                    break;
+                default:
+                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+                    break;
+            }
+            throw exGD;
+        }
+
+        if (registrosAfectados == 0) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    //MODIFICAR------------------------------------------------------------------
+    /**
      * Modifica un único registro de la tabla USUARIO a partir de su
      * identificador.
      *
@@ -1305,6 +1726,221 @@ public class CADGD {
     }
 
     /**
+     * Modifica un unico personaje de la tabla PERSONAJE
+     *
+     * @param idUsuario Identificador del usuario el cual identifica el usuario
+     * a modificar.
+     * @param personaje Un objeto personaje con las modificaciones a realizar
+     * @return Un integer "registrosAfectados" con los registros que se han
+     * modificado
+     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Marina
+     */
+    public boolean modificarPersonaje(Integer idUsuario, Personaje personaje) throws ExcepcionGD {
+        conectarBD();
+        int registrosAfectados = 0;
+
+        String procedimiento = "{ call MODIFICAR_PERSONAJE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }";
+
+        try {
+            CallableStatement sentencia = conexion.prepareCall(procedimiento);
+
+            sentencia.setObject(1, idUsuario, java.sql.Types.INTEGER);
+            sentencia.setString(2, personaje.getPersonajeNombre());
+            sentencia.setObject(3, personaje.getPersonajeVidaMaxima(), java.sql.Types.INTEGER);
+            sentencia.setObject(4, personaje.getPersonajeDanoBase(), java.sql.Types.INTEGER);
+            sentencia.setObject(5, personaje.getPersonajeDefensaBase(), java.sql.Types.INTEGER);
+            sentencia.setObject(6, personaje.getPersonajeDinero(), java.sql.Types.INTEGER);
+            sentencia.setObject(7, personaje.getPersonajeArma().getArmaId(), java.sql.Types.INTEGER);
+            sentencia.setObject(8, personaje.getPersonajeArmadura().getArmaduraId(), java.sql.Types.INTEGER);
+            sentencia.setObject(9, personaje.getPersonajePiso().getPisoId(), java.sql.Types.INTEGER);
+
+            sentencia.registerOutParameter(10, java.sql.Types.INTEGER);
+            sentencia.executeUpdate();
+            registrosAfectados = sentencia.getInt(10);
+            conexion.close();
+
+        } catch (SQLException ex) {
+
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(procedimiento);
+
+            switch (ex.getErrorCode()) {
+                case 2290:
+                    exGD.setMensajeErrorUsuario("La vida maxima, el daño base, la defensa base y el dinero no pueden ser negativos.");
+                    break;
+                case 2291:
+                    exGD.setMensajeErrorUsuario("El usuario, el arma, la armadura o el piso no existen.");
+                    break;
+                case 1407:
+                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios excepto el arma y la armadura.");
+                    break;
+                default:
+                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el admiinistrador.");
+            }
+            throw exGD;
+        }
+        if (registrosAfectados == 0) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    /**
+     * Actualiza los usos restantes de un objeto en la tabla Personajeobjeto de
+     * GodsBattle
+     *
+     * @param idUsuario Integer que indicará el personaje del usuario que se
+     * actualizará
+     * @param idObjeto Integer que indicará el objeto
+     * @param personajeObjeto Una instancia de Personajeobjeto de la que se
+     * conseguirá la cantidad de usos restantes del objeto
+     * @return Cantidad de registros afectados
+     * @throws ExcepcionGD Se lanzará cuando se produzca una excepción SQL
+     * @author Iván
+     */
+    public Integer modificarPersonajeObjeto(Integer idUsuario, Integer idObjeto, Personajeobjeto personajeObjeto) throws ExcepcionGD {
+        conectarBD();
+        int registrosAfectados = 0;
+        String procedimiento = "{ call MODIFICAR_PERSONAJEOBJETO(?, ?, ?, ?) }";
+        try {
+            CallableStatement sentencia = conexion.prepareCall(procedimiento);
+            sentencia.setObject(1, idUsuario, java.sql.Types.INTEGER);
+            sentencia.setObject(2, idObjeto, java.sql.Types.INTEGER);
+            sentencia.setObject(3, personajeObjeto.getPersonajeObjetoUsosRestantes(), java.sql.Types.INTEGER);
+            sentencia.registerOutParameter(4, java.sql.Types.INTEGER);
+
+            sentencia.executeUpdate();
+            registrosAfectados = sentencia.getInt(4);
+            sentencia.close();
+            conexion.close();
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(procedimiento);
+            switch (ex.getErrorCode()) {
+                case 2290:
+                    exGD.setMensajeErrorUsuario("Los usos del objeto no pueden ser negativos.");
+                    break;
+                case 1407:
+                    exGD.setMensajeErrorUsuario("Todos los campos son obligatorios");
+                    break;
+                default:
+                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el admiinistrador.");
+            }
+            // También deberíamos de utilizar un Trigger en el futuro que el registro se elimine cuando llega a 0
+            throw exGD;
+        }
+
+        return registrosAfectados;
+    }
+
+    /**
+     * Modifica los valores de configuración generales del sistema.
+     *
+     * El método actualiza los valores predeterminados de vida máxima, daño base
+     * y defensa base mediante la llamada al procedimiento almacenado
+     * MODIFICAR_CONFIGURACION.
+     *
+     * @param configuracion Un objeto Configuracion que contiene los nuevos
+     * valores de configuración que se desean establecer
+     * @return Un integer con los registros que se han modificado
+     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Kevin
+     */
+    public Integer modificarConfiguracion(Configuracion configuracion) throws ExcepcionGD {
+        conectarBD();
+        int registrosAfectados = 0;
+
+        String sql = "{ call MODIFICAR_CONFIGURACION(?, ?, ?, ?) }";
+
+        try {
+            CallableStatement sentencia = conexion.prepareCall(sql);
+
+            sentencia.setObject(1, configuracion.getConfiguracionVidaMaximaPredeterminado(), java.sql.Types.INTEGER);
+            sentencia.setObject(2, configuracion.getConfiguracionDanoBasePredeterminado(), java.sql.Types.INTEGER);
+            sentencia.setObject(3, configuracion.getConfiguracionDefensaBasePredeterminado(), java.sql.Types.INTEGER);
+
+            sentencia.registerOutParameter(4, java.sql.Types.INTEGER);
+
+            sentencia.execute();
+
+            registrosAfectados = sentencia.getInt(4);
+
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(sql);
+
+            switch (ex.getErrorCode()) {
+                case 2290:
+                    exGD.setMensajeErrorUsuario("Los valores de configuración no pueden ser negativos.");
+                    break;
+                case 1407:
+                    exGD.setMensajeErrorUsuario("Todos los campos de configuración son obligatorios.");
+                    break;
+                default:
+                    exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador.");
+                    break;
+            }
+            throw exGD;
+        }
+        return registrosAfectados;
+    }
+
+    //ELIMINAR------------------------------------------------------------------
+    /**
+     * Elimina un único registro de la tabla PERSONAJEOBJETO.
+     *
+     * @param idUsuario que se corresponde con el identificador del usuario al
+     * que pertenece el objeto
+     * @param idObjeto que se corresponde con el identificador del objeto que se
+     * desea eliminar del personaje
+     * @return Un integer con los registros que se han eliminado
+     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Kevin
+     */
+    public Integer eliminarPersonajeObjeto(Integer idUsuario, Integer idObjeto) throws ExcepcionGD {
+        conectarBD();
+        int registrosAfectados = 0;
+        String dml = "";
+
+        try {
+
+            Statement sentencia = conexion.createStatement();
+
+            dml = "DELETE FROM PERSONAJEOBJETO WHERE ID_USUARIO = " + idUsuario
+                    + " AND ID_OBJETO = " + idObjeto;
+
+            registrosAfectados = sentencia.executeUpdate(dml);
+
+            sentencia.close();
+            conexion.close();
+
+        } catch (SQLException ex) {
+
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dml);
+            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
+            throw exGD;
+        }
+        return registrosAfectados;
+    }
+
+    /**
      * Elimina un único registro de la tabla PERSONAJEHABILIDAD.
      *
      * @param idUsuario Integer que hace referencia al ID_USUARIO en
@@ -1342,5 +1978,80 @@ public class CADGD {
             throw exGD;
         }
         return registrosAfectados;
+    }
+
+    /**
+     * Elimina un unico registro de la tabla PERSONAJE
+     *
+     * @param idUsuario Un idUsuario que se corresponde con el identificador del
+     * personaje que se desea eliminar
+     * @return Un integer "registrosAfectados" con los registros que se han
+     * insertado
+     * @throws ExcepcionGD se lanzará cuando se produzca un error de base de
+     * datos
+     * @author Marina
+     */
+    public boolean eliminarPersonaje(Integer idUsuario) throws ExcepcionGD {
+        int registrosAfectados = 0;
+        String dml = "";
+        try {
+            conectarBD();
+            Statement sentencia = conexion.createStatement();
+            dml = "delete PERSONAJE where ID_USUARIO = " + idUsuario;
+            registrosAfectados = sentencia.executeUpdate(dml);
+            sentencia.close();
+            conexion.close();
+        } catch (SQLException ex) {
+
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dml);
+            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
+
+            throw exGD;
+        }
+
+        if (registrosAfectados == 0) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    /**
+     * Este método se utilizará para eliminar un usuario de la base de datos
+     * GodsBattle
+     *
+     * @param idUsuario Un integer que se relacionará con la clave primaria de
+     * un registro de la tabla Usuario
+     * @return Integer con la cantidad de filas eliminadas
+     * @throws ExcepcionGD Se lanzará cuando ocurre una excepción SQL
+     * @author Iván
+     */
+    public boolean eliminarUsuario(Integer idUsuario) throws ExcepcionGD {
+        conectarBD();
+        Integer registrosAfectados = 0;
+        String dml = "delete USUARIO where ID_USUARIO = " + idUsuario;
+
+        try {
+            Statement sentencia = conexion.createStatement();
+            registrosAfectados = sentencia.executeUpdate(dml);
+            sentencia.close();
+            conexion.close();
+        } catch (SQLException ex) {
+            ExcepcionGD exGD = new ExcepcionGD();
+            exGD.setCodigoErrorBD(ex.getErrorCode());
+            exGD.setMensajeErrorBD(ex.getMessage());
+            exGD.setSentenciaSQL(dml);
+            exGD.setMensajeErrorUsuario("Error general del sistema. Consulte con el administrador");
+
+            throw exGD;
+        }
+        if (registrosAfectados == 0) {
+            return false;
+        } else {
+            return true;
+        }
     }
 }
